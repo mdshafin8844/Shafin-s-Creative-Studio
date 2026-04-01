@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shafin’s Creative Studio | Portfolio</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #8B5E3C;    /* Soft Brown */
+            --dark: #1F1F1F;       /* Professional Dark */
+            --bg: #FFFFFF;         /* Clean White */
+            --light-gray: #F5F5F5;
+            --text-main: #333333;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+
+        /* --- Global --- */
+        section { padding: 100px 10%; opacity: 0; transform: translateY(30px); transition: var(--transition); }
+        section.visible { opacity: 1; transform: translateY(0); }
+        .btn { padding: 12px 30px; border-radius: 50px; text-decoration: none; display: inline-block; transition: var(--transition); font-weight: 500; border: none; cursor: pointer; }
+        .btn-p { background: var(--primary); color: white; }
+        .btn-p:hover { background: var(--dark); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(139, 94, 60, 0.2); }
+        .btn-o { border: 2px solid var(--primary); color: var(--primary); }
+        .btn-o:hover { background: var(--primary); color: white; }
+
+        /* --- Navbar --- */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 20px 10%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .logo-box { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .logo-box img { height: 45px; width: 45px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+        .logo-name { font-weight: 700; font-size: 1.3rem; color: var(--dark); }
+        .nav-links { display: flex; gap: 30px; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--dark); font-weight: 500; transition: var(--transition); }
+        .nav-links a:hover { color: var(--primary); }
+        .hamburger { display: none; font-size: 1.5rem; cursor: pointer; }
+
+        /* --- Hero --- */
+        #home { height: 95vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: radial-gradient(circle at center, #fff 0%, #f9f9f9 100%); }
+        .hero-sub { color: var(--primary); letter-spacing: 4px; font-weight: 600; font-size: 0.9rem; margin-bottom: 10px; }
+        .hero-title { font-size: clamp(2.5rem, 6vw, 4rem); color: var(--dark); line-height: 1.2; margin-bottom: 20px; }
+        .hero-tag { font-size: 1.2rem; color: #666; max-width: 700px; margin-bottom: 40px; }
+        .hero-btns { display: flex; gap: 20px; }
+
+        /* --- About --- */
+        #about { background: var(--light-gray); }
+        .about-flex { display: flex; gap: 50px; align-items: center; flex-wrap: wrap; }
+        .about-img { flex: 1; min-width: 300px; }
+        .about-img img { width: 100%; border-radius: 20px; box-shadow: var(--shadow); }
+        .about-text { flex: 1.5; min-width: 300px; }
+        .skills { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+        .skill-tag { padding: 6px 15px; background: white; border-radius: 50px; font-size: 0.85rem; border: 1px solid #ddd; }
+
+        /* --- Services --- */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-top: 50px; }
+        .s-card { background: white; padding: 40px 30px; border-radius: 20px; text-align: center; transition: var(--transition); border: 1px solid #eee; }
+        .s-card:hover { transform: translateY(-10px); border-color: var(--primary); box-shadow: var(--shadow); }
+        .s-card i { font-size: 2.5rem; color: var(--primary); margin-bottom: 20px; }
+
+        /* --- Portfolio --- */
+        .filter-tabs { display: flex; justify-content: center; gap: 15px; margin-bottom: 40px; flex-wrap: wrap; }
+        .tab { padding: 8px 25px; border-radius: 50px; cursor: pointer; border: 1px solid #ddd; transition: var(--transition); font-weight: 500; }
+        .tab.active, .tab:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .p-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .p-item { position: relative; border-radius: 15px; overflow: hidden; height: 250px; display: none; }
+        .p-item.show { display: block; animation: fadeIn 0.5s ease forwards; }
+        .p-item img, .p-item iframe { width: 100%; height: 100%; object-fit: cover; transition: var(--transition); border: none; }
+        .p-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(31, 31, 31, 0.8); color: white; display: flex; align-items: center; justify-content: center; opacity: 0; transition: var(--transition); font-weight: 600; }
+        .p-item:hover .p-overlay { opacity: 1; }
+        .p-item:hover img { transform: scale(1.1); }
+
+        /* --- Projects --- */
+        #projects { background: var(--light-gray); }
+        .proj-card { background: white; padding: 30px; border-radius: 20px; display: flex; flex-direction: column; gap: 15px; transition: var(--transition); }
+        .proj-card:hover { transform: scale(1.03); box-shadow: var(--shadow); }
+
+        /* --- Contact --- */
+        .contact-flex { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+        .c-form { display: flex; flex-direction: column; gap: 15px; }
+        .c-form input, .c-form textarea { padding: 15px; border-radius: 10px; border: 1px solid #ddd; outline: none; background: #fafafa; }
+        .c-links { display: flex; flex-direction: column; gap: 15px; }
+        .c-link { display: flex; align-items: center; gap: 15px; text-decoration: none; color: var(--text-main); font-weight: 500; padding: 15px; background: #f9f9f9; border-radius: 10px; transition: var(--transition); }
+        .c-link:hover { background: white; box-shadow: var(--shadow); color: var(--primary); }
+
+        footer { padding: 50px 10%; background: var(--dark); color: white; text-align: center; }
+        .f-socials { display: flex; justify-content: center; gap: 20px; margin-bottom: 20px; }
+        .f-socials a { color: white; font-size: 1.5rem; transition: var(--transition); }
+        .f-socials a:hover { color: var(--primary); }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; position: absolute; top: 100%; left: 0; width: 100%; background: white; flex-direction: column; padding: 30px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+            .nav-links.active { display: flex; }
+            .hamburger { display: block; }
+            .contact-flex { grid-template-columns: 1fr; }
+            .hero-title { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#home" class="logo-box">
+            <img src="https://drive.google.com/thumbnail?id=1MjCmBl86YkHj1xjKztWST3cOI-OAoXz8&sz=w200" alt="Logo" class="drive-img">
+            <span class="logo-name">Shafin’s Creative</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#portfolio">Portfolio</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="hamburger"><i class="fas fa-bars"></i></div>
+    </nav>
+
+    <header id="home">
+        <p class="hero-sub">CREATIVE PORTFOLIO</p>
+        <h1 class="hero-title">Shafin’s Creative Studio</h1>
+        <p class="hero-tag">Social Media Designer & Video Editor. Designing impactful visuals for digital platforms with creativity and emotion.</p>
+        <div class="hero-btns">
+            <a href="#portfolio" class="btn btn-p">View My Work</a>
+            <a href="#contact" class="btn btn-o">Contact Me</a>
+        </div>
+    </header>
+
+    <section id="about">
+        <div class="about-flex">
+            <div class="about-img">
+                <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?q=80&w=1000&auto=format&fit=crop" alt="Shafin">
+            </div>
+            <div class="about-text">
+                <h2 style="margin-bottom: 20px;">The Creative Mind</h2>
+                <p>I am a self-taught designer passionate about creating simple and impactful visuals. With tools like <strong>Canva, CapCut, and Pixellab</strong>, I bring ideas to life through social media designs and video storytelling.</p>
+                <div class="skills">
+                    <span class="skill-tag">Canva</span><span class="skill-tag">CapCut</span><span class="skill-tag">Pixellab</span><span class="skill-tag">Branding</span><span class="skill-tag">Social Media Design</span>
+                </div>
+                <div style="margin-top: 30px;">
+                    <p><strong>Experience:</strong></p>
+                    <p>• HNTS AGRO - <a href="https://www.facebook.com/share/1AqbHbiyTT/" target="_blank">Visit Page</a></p>
+                    <p>• Islamic Content (Tadabbur) - <a href="https://www.facebook.com/share/1H8cTEMeia/" target="_blank">Visit Page</a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services">
+        <div style="text-align: center;">
+            <h2>My Services</h2>
+            <p>High-quality design solutions for your brand</p>
+        </div>
+        <div class="grid-3">
+            <div class="s-card"><i class="fas fa-layer-group"></i><h3>Social Media Design</h3><p>Engaging posts for FB, Insta, and more.</p></div>
+            <div class="s-card"><i class="fas fa-palette"></i><h3>Banner & Poster</h3><p>Professional promotional materials.</p></div>
+            <div class="s-card"><i class="fas fa-kaaba"></i><h3>Islamic Content</h3><p>Sophisticated Islamic visual reminders.</p></div>
+            <div class="s-card"><i class="fas fa-video"></i><h3>Video Editing</h3><p>Smooth transitions and promo edits.</p></div>
+            <div class="s-card"><i class="fas fa-image"></i><h3>Thumbnail Design</h3><p>High-CTR thumbnails for creators.</p></div>
+        </div>
+    </section>
+
+    <section id="portfolio">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h2>Selected Works</h2>
+            <p>A collection of my recent projects</p>
+        </div>
+        
+        <div class="filter-tabs">
+            <div class="tab active" data-filter="all">All Works</div>
+            <div class="tab" data-filter="social">Social Media</div>
+            <div class="tab" data-filter="islamic">Islamic Design</div>
+            <div class="tab" data-filter="video">Video Editing</div>
+        </div>
+
+        <div class="p-grid" id="p-grid">
+            <div class="p-item social">
+                <img src="https://drive.google.com/file/d/1A1kD1ZEXqyu0NRKAZ8GrWAmtj90EbQdG/view?usp=drivesdk" class="drive-img">
+                <div class="p-overlay">Social Media Design</div>
+            </div>
+            <div class="p-item social">
+                <img src="https://drive.google.com/file/d/1ECX-nGMK7hwpX3iHOEtozXEDI_SmiSuP/view?usp=drivesdk" class="drive-img">
+                <div class="p-overlay">Branding Post</div>
+            </div>
+            <div class="p-item social">
+                <img src="https://drive.google.com/file/d/1BnmE4rpg_dVB4NSzQF4_TwtdpBEn5EFN/view?usp=drivesdk" class="drive-img">
+                <div class="p-overlay">Digital Graphic</div>
+            </div>
+
+            <div class="p-item islamic">
+                <img src="https://drive.google.com/file/d/11PLoX8Ag1RcrJLZsbOm3KzC7VEJRDayM/view?usp=drivesdk" class="drive-img">
+                <div class="p-overlay">Islamic Content</div>
+            </div>
+            <div class="p-item islamic">
+                <img src="https://drive.google.com/file/d/1kR4jG0Jb5sIXA5SLx9yzz04PlDW7a9cq/view?usp=drivesdk" class="drive-img">
+                <div class="p-overlay">Reminders</div>
+            </div>
+            <div class="p-item islamic">
+                <img src="https://drive.google.com/file/d/1Hhq2Xs_uGNccsvJ2PsPAYeFD8PNw8FFv/view?usp=drivesdk" class="drive-img">
+                <div class="p-overlay">Graphic 1</div>
+            </div>
+            <div class="p-item islamic">
+                <img src="https://drive.google.com/file/d/1qA51nT4XgYCL5t5X39zNF79SFoSy-48d/view?usp=drivesdk" class="drive-img">
+                <div class="p-overlay">Graphic 2</div>
+            </div>
+            <div class="p-item islamic">
+                <img src="https://drive.google.com/file/d/1VQq4W_9UvOBGS3wswpHFtIjKAWMW-mG7/view?usp=drivesdk" class="drive-img">
+                <div class="p-overlay">Tadabbur Series</div>
+            </div>
+            <div class="p-item islamic">
+                <img src="https://drive.google.com/file/d/1pGrt5jdn-kulYw4o6TzWJvsC23xATUId/view?usp=drivesdk" class="drive-img">
+                <div class="p-overlay">Dawah Post</div>
+            </div>
+
+            <div class="p-item video">
+                <iframe src="https://www.youtube.com/embed/KtTBcB7EwaE" allowfullscreen></iframe>
+            </div>
+            <div class="p-item video">
+                <iframe src="https://www.youtube.com/embed/7-ey-B55-88" allowfullscreen></iframe>
+            </div>
+            <div class="p-item video">
+                <iframe src="https://www.youtube.com/embed/Juq_c2Wyd0Q" allowfullscreen></iframe>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects">
+        <div style="text-align: center; margin-bottom: 50px;"><h2>Pages I Manage</h2></div>
+        <div class="grid-3">
+            <div class="proj-card">
+                <i class="fab fa-facebook" style="color: #1877f2; font-size: 2rem;"></i>
+                <h3>Shafin’s Creative</h3>
+                <p>Focus on social media design and creative assets.</p>
+                <a href="https://www.facebook.com/share/189BbUfT6q/" class="btn btn-o" target="_blank">Visit Page</a>
+            </div>
+            <div class="proj-card">
+                <i class="fas fa-leaf" style="color: #2ecc71; font-size: 2rem;"></i>
+                <h3>HNTS AGRO</h3>
+                <p>Branding and promotional graphics for agriculture business.</p>
+                <a href="https://www.facebook.com/share/1AqbHbiyTT/" class="btn btn-o" target="_blank">Visit Page</a>
+            </div>
+            <div class="proj-card">
+                <i class="fas fa-mosque" style="color: #f39c12; font-size: 2rem;"></i>
+                <h3>Tadabbur</h3>
+                <p>Islamic reminders and visual storytelling content.</p>
+                <a href="https://www.facebook.com/share/1H8cTEMeia/" class="btn btn-o" target="_blank">Visit Page</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="contact-flex">
+            <div>
+                <h2>Let's Collaborate</h2>
+                <p style="margin-bottom: 30px;">Have a project in mind? Reach out through any platform.</p>
+                <div class="c-links">
+                    <a href="https://wa.me/message/XMODTM6P7QLDB1?src=qr" class="c-link" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                    <a href="https://m.me/shafinahamedsiam52" class="c-link" target="_blank"><i class="fab fa-facebook-messenger"></i> Messenger</a>
+                    <a href="mailto:shafinpersonal52@gmail.com" class="c-link"><i class="far fa-envelope"></i> shafinpersonal52@gmail.com</a>
+                </div>
+            </div>
+            <form class="c-form">
+                <input type="text" placeholder="Your Name" required>
+                <input type="email" placeholder="Email Address" required>
+                <textarea rows="5" placeholder="Your Message" required></textarea>
+                <button type="submit" class="btn btn-p">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <div class="f-socials">
+            <a href="https://www.facebook.com/share/189BbUfT6q/" target="_blank"><i class="fab fa-facebook"></i></a>
+            <a href="https://youtube.com/@shafinahamedsiam9344" target="_blank"><i class="fab fa-youtube"></i></a>
+        </div>
+        <p>&copy; 2026 Shafin’s Creative Studio. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // --- Drive Link Handler (Direct Image Fix) ---
+        function fixDriveImages() {
+            document.querySelectorAll('.drive-img').forEach(img => {
+                let url = img.src;
+                if (url.includes('drive.google.com')) {
+                    let id = "";
+                    if (url.includes('id=')) {
+                        id = url.split('id=')[1].split('&')[0];
+                    } else if (url.includes('/d/')) {
+                        id = url.split('/d/')[1].split('/')[0];
+                    }
+                    if (id) img.src = `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
+                }
+            });
+        }
+        window.onload = fixDriveImages;
+
+        // --- Navbar Toggle ---
+        const ham = document.querySelector('.hamburger');
+        const links = document.querySelector('.nav-links');
+        ham.addEventListener('click', () => links.classList.toggle('active'));
+
+        // --- Portfolio Filter ---
+        const tabs = document.querySelectorAll('.tab');
+        const items = document.querySelectorAll('.p-item');
+
+        function filter(cat) {
+            items.forEach(item => {
+                if (cat === 'all' || item.classList.contains(cat)) {
+                    item.classList.add('show');
+                } else {
+                    item.classList.remove('show');
+                }
+            });
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelector('.tab.active').classList.remove('active');
+                tab.classList.add('active');
+                filter(tab.dataset.filter);
+            });
+        });
+        filter('all'); // Initial load
+
+        // --- Reveal Animations ---
+        window.addEventListener('scroll', () => {
+            document.querySelectorAll('section').forEach(sec => {
+                if (sec.getBoundingClientRect().top < window.innerHeight - 100) {
+                    sec.classList.add('visible');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
